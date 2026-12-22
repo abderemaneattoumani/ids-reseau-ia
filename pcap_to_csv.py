@@ -1,6 +1,7 @@
-import pyshark
+import argparse
+
 import pandas as pd
-import os
+import pyshark
 
 # lecture d'un fichier .pcap et extraction des features de chaque paquet
 def pcap_to_csv(pcap_file, label, output_rows):
@@ -61,16 +62,17 @@ def pcap_to_csv(pcap_file, label, output_rows):
 
 
 
-# création du DataFrame et sauvegarde en CSV
+# Exemple : python pcap_to_csv.py --normal saine.pcap --nmap scan.pcap --dos dos.pcap --sortie dataset.csv
+parser = argparse.ArgumentParser(description="Convertit des captures .pcap en un CSV étiqueté")
+for label in ("normal", "nmap", "dos"):
+    parser.add_argument(f"--{label}", action="append", default=[], metavar="FICHIER")
+parser.add_argument("--sortie", default="dataset_ids.csv")
+args = parser.parse_args()
 
 all_rows = []
-
-# chemin des fichiers .pcap
-fichiers = [
-    (r"E:\IDS_Project\Captures\capture_saine.pcap", "normal"),
-    (r"E:\IDS_Project\Captures\capture_nmap.pcap",  "nmap"),
-    (r"E:\IDS_Project\Captures\capture_dos.pcap",   "dos"),
-]
+fichiers = [(f, label) for label in ("normal", "nmap", "dos") for f in getattr(args, label)]
+if not fichiers:
+    parser.error("donnez au moins une capture")
 
 # traitement de chaque fichier
 for pcap_path, label in fichiers:
@@ -81,7 +83,7 @@ for pcap_path, label in fichiers:
 df = pd.DataFrame(all_rows)
 
 # sauvegarde en CSV
-output_path = r"E:\IDS_Project\Datasets\dataset_ids.csv"
+output_path = args.sortie
 df.to_csv(output_path, index=False)
 
 # affichage de l'avancement

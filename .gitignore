@@ -5,3 +5,8 @@ VMs/
 *.pcap 
 ISOs/
 *.iso
+VMs_ID/
+node_modules/
+__pycache__/
+*.pcap
+*.pcapng

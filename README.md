@@ -1,50 +1,49 @@
-[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
+# Détecteur d'intrusion réseau
 
-# 🛡️ Détecteur d'Intrusion Réseau par IA
+Déposez une capture réseau (`.pcap`, `.pcapng`) : une IA y cherche les balayages de ports et les inondations, et dit qui attaque, qui est visé et quoi faire. Le fichier est lu dans le navigateur et n'est jamais envoyé.
 
-Projet réalisé dans un cadre d'apprentissage et de manière autonome
+Page : https://abderemaneattoumani.github.io/ids-reseau-ia/
 
-## 🎯 Objectif
-Détecter automatiquement les cyberattaques réseau 
-(Nmap, DoS) à l'aide du Machine Learning.
+## Comment il décide
 
-## 🏗️ Architecture du projet
+Pour chaque machine, il regarde les 60 derniers paquets et calcule 8 proportions : ports différents, clients différents, part de petits paquets, variété des tailles, part de réponses, etc. Une forêt de 40 arbres de décision classe ce groupe : normal, balayage ou inondation. Il faut deux jugements de suite pour lever une alerte.
+
+Il n'utilise ni les adresses IP, ni les numéros de port, ni le contenu des paquets. C'est ce qui lui permet de marcher sur un autre réseau que le mien.
+
+## Résultats
+
+| Essai | Résultat |
+|---|---|
+| Vrais paquets de mon labo (VirtualBox, Kali, Ubuntu), jamais vus à l'entraînement | 121 groupes bien classés sur 121 |
+| Trafic simulé, autre tirage | 99,97 % |
+
+L'entraînement se fait uniquement sur du trafic simulé (`entrainer_web.py`). L'essai sur le labo est petit : 1 246 paquets, un seul réseau, deux outils d'attaque.
+
+## Limites
+
+Il ne voit pas un balayage très lent, un balayage d'un seul port sur beaucoup de machines, un mot de passe deviné ou un virus. Il complète un pare-feu et un outil comme Suricata, il ne les remplace pas.
+
+## La première version
+
+`ids_model.ipynb` jugeait chaque paquet séparément : 99,90 % de réussite, soit 1 erreur sur 970 paquets de test. Mais elle utilisait les adresses et les ports de mon labo, et ne pouvait donc pas marcher ailleurs. Le notebook est gardé pour montrer le chemin.
+
+## Utilisation
+
+```bash
+node analyser.mjs capture.pcap     # même détecteur en ligne de commande (code de sortie 2 si attaque)
+npm test                           # tests (Node 20 ou plus)
+pip install -r requirements.txt
+python entrainer_web.py            # réentraîner et réévaluer
 ```
-Labo virtuel (VirtualBox)
-    ↓ Capture trafic (tcpdump)
-Fichiers .pcap
-    ↓ Conversion (Python/pyshark)
-Dataset CSV (3,1M paquets labellisés)
-    ↓ Entraînement (scikit-learn)
-Random Forest → 99.90% de précision
-```
 
-## 🛠️ Technologies utilisées
-- **Virtualisation** : VirtualBox, Kali Linux, Ubuntu Server
-- **Capture réseau** : tcpdump, pyshark
-- **Machine Learning** : Python, scikit-learn, Random Forest
-- **Visualisation** : matplotlib, seaborn
+Pour capturer du trafic : `sudo tcpdump -i eth0 -w capture.pcap`. N'analysez que des réseaux dont vous avez la charge.
 
-## 📊 Résultats
-| Métrique | Valeur |
-|----------|--------|
-| Précision globale | 99.90% |
-| Paquets analysés | 3 147 059 |
-| DoS détecté | 100% |
-| Faux négatifs | 0 |
+## Fichiers
 
-## 🚀 Tester le modèle en direct
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](
-https://colab.research.google.com/github/abderemaneattoumani/ids-reseau-ia/blob/main/colab_demo.ipynb)
+- `docs/` : la page (`js/lecture.js` lit les captures, `js/detecteur.js` décide, `js/trafic.js` dessine)
+- `entrainer_web.py` : simulateur, entraînement et essais
+- `pcap_to_csv.py` : conversion d'une capture en CSV étiqueté
+- `Datasets/dataset_sample.csv` : extrait du labo
+- `tests/` : tests automatiques
 
-## 📁 Structure du projet
-```
-ids-reseau-ia/
-├── ids_model.ipynb      # Notebook complet
-├── colab_demo.ipynb     # Démo interactive
-├── pcap_to_csv.py       # Convertisseur pcap→csv
-├── Datasets/
-│   └── dataset_sample.csv
-└── Docs/
-    └── resultats_ids.png
-```
+Licence CC BY-NC 4.0. Abdérémane Attoumani.

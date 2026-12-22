@@ -1,0 +1,36 @@
+/* Base de mes projets : même police et même structure, couleurs propres à chacun. */
+@font-face{font-family:'Mona Sans';src:url(fonts/mona-sans.woff2) format('woff2');font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+:root{
+  --vide:#04161a;--astre:#eafcfb;--brume:#a3c9cb;--braise:#54d6c4;--feu:#ff5c6c;--ciel:#54d6c4;--coin:4px;
+  --trait:rgb(127 214 214/.24);--voile:#08242a;
+  --bord:clamp(1.25rem,4.5vw,4.5rem);color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--vide);color:var(--astre);font-family:'Mona Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{font-size:clamp(1rem,.95rem + .25vw,1.15rem);line-height:1.55;overflow-x:clip;min-height:100svh}
+[hidden]{display:none!important}
+h1,h2{font-stretch:92%;font-weight:620;letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,4.2rem)}
+h2{font-size:clamp(1.6rem,3.2vw,2.8rem)}
+h3{font-stretch:96%;font-weight:600;font-size:1.2rem;letter-spacing:-.01em;line-height:1.25}
+p,li,dd{color:var(--brume);text-wrap:pretty}
+strong{color:var(--astre);font-weight:560}
+a{color:inherit;text-underline-offset:.28em;text-decoration-thickness:1px}
+a:hover{color:var(--braise)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--braise);outline-offset:3px;border-radius:6px}
+.haut{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1.6rem;padding:1rem var(--bord)}
+.haut strong{font-stretch:112%;font-weight:600;font-size:1.1rem;margin-right:auto}
+.haut a{color:var(--brume);text-decoration:none;padding:.45rem 0}.haut a:hover{color:var(--braise)}
+.plein,.leger{display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:.6rem 1.35rem;border-radius:var(--coin);font-weight:560;line-height:1.2;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+.plein{background:var(--astre);color:var(--vide)}.plein:hover:not(:disabled){background:var(--braise);color:var(--vide)}
+.leger{border:1px solid var(--trait);background:var(--vide)}.leger:hover:not(:disabled){border-color:var(--braise);color:var(--braise)}
+.section{padding:clamp(3.5rem,9vw,7rem) var(--bord)}
+.mesure{max-width:40rem}
+.passe{position:absolute;left:1rem;top:-5rem;z-index:9;background:var(--astre);color:#000;padding:.7rem 1.1rem;border-radius:8px}.passe:focus{top:1rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pied{padding:2.5rem var(--bord);border-top:1px solid var(--trait);display:flex;flex-wrap:wrap;gap:.4rem 1.8rem}
+.pied p,.pied a{color:var(--brume)}.pied a{padding:.2rem 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

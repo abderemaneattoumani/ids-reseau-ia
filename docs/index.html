@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types detecteur">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#04161a">
+<title>Détecteur d'intrusion : trouver les attaques dans une capture réseau</title>
+<meta name="description" content="Déposez une capture Wireshark ou tcpdump : une IA y cherche les balayages de ports et les inondations, sans l'envoyer nulle part.">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="socle.css">
+<link rel="stylesheet" href="page.css">
+<script src="js/page.js" type="module"></script>
+</head>
+<body>
+<a class="passe" href="#ouvrir">Aller au contenu</a>
+<section id="scene">
+  <canvas id="trafic" role="img" aria-label="Au centre, le serveur visé. Autour, l'anneau de ses ports. Chaque trait est un paquet qui arrive sur un port."></canvas>
+  <header class="haut"><strong>Détecteur d'intrusion</strong><a href="#comment">Comment il décide</a><a href="https://github.com/abderemaneattoumani/ids-reseau-ia" rel="noopener">Le code</a></header>
+  <main>
+    <h1>Y a-t-il une attaque dans ce trafic ?</h1>
+    <p id="intro">Déposez une capture réseau. Une IA y cherche les balayages de ports et les inondations. Le fichier reste sur votre ordinateur.</p>
+    <div class="actions">
+      <label class="plein" for="ouvrir" tabindex="-1">Ouvrir une capture</label>
+      <input id="ouvrir" class="vh" type="file" accept=".pcap,.pcapng,.cap,.csv">
+      <button id="labo" class="leger" type="button">Rejouer mon labo</button>
+    </div>
+    <p id="etat" role="status"></p>
+    <progress id="avance" max="1" value="0" hidden></progress>
+  </main>
+  <ul id="cles">
+    <li class="n">Normal</li><li class="s">Balayage de ports</li><li class="f">Inondation</li>
+  </ul>
+</section>
+
+<section id="resultat" class="section" tabindex="-1" hidden>
+  <h2 id="titre"></h2>
+  <p id="resume"></p>
+  <ol id="alertes"></ol>
+  <figure>
+    <figcaption>Paquets au fil du temps</figcaption>
+    <div id="frise"></div>
+    <div id="bornes"><span>début</span><span id="fin"></span></div>
+    <p id="lecture" aria-live="off"></p>
+  </figure>
+  <div class="deux">
+    <div><h3>Machines les plus sollicitées</h3><dl id="machines"></dl></div>
+    <div><h3>Garder le rapport</h3><p>Les alertes au format JSON, pour un compte rendu ou un autre outil.</p><p><button id="rapport" class="leger" type="button">Télécharger le rapport</button></p></div>
+  </div>
+</section>
+
+<section id="comment" class="section trait">
+  <div class="mesure"><h2>Comment il décide</h2>
+  <p>Il ne lit pas le contenu des paquets et ne retient aucune adresse. Pour chaque machine, il regarde les 60 derniers paquets et mesure leur forme.</p></div>
+  <dl class="avis">
+    <div class="n"><dt>Trafic normal</dt><dd>Quelques clients, peu de ports, des paquets de toutes les tailles. Les échanges durent.</dd></div>
+    <div class="s"><dt>Balayage de ports</dt><dd>Un client frappe à des centaines de portes pour voir lesquelles s'ouvrent. C'est le repérage avant l'attaque.</dd></div>
+    <div class="f"><dt>Inondation</dt><dd>Des milliers de paquets sur le même port, sans vraie conversation derrière, pour épuiser le serveur.</dd></div>
+  </dl>
+  <div class="mesure texte">
+    <h3>Entraîné sur du faux, testé sur du vrai</h3>
+    <p>40 arbres de décision ont appris sur <span id="x-entr"></span> extraits de trafic que j'ai simulés. Je les ai ensuite testés sur de vrais paquets capturés dans mon labo : <strong id="x-labo"></strong>. C'est encourageant, mais c'est un petit test : un seul réseau et deux outils d'attaque.</p>
+    <h3>Ce que j'ai corrigé</h3>
+    <p>Mon premier modèle ne se trompait qu'une fois sur 970 paquets, mais il avait appris par cœur les adresses de mon labo. Sur un autre réseau, il ne valait rien. J'ai tout repris pour ne garder que ce qui reste vrai partout.</p>
+    <h3>Ce qu'il ne voit pas</h3>
+    <p>Un balayage très lent, un balayage qui frappe à une seule porte sur des centaines de machines, un mot de passe deviné, un virus dans un fichier. Il complète un pare-feu et un outil comme Suricata, il ne les remplace pas.</p>
+  </div>
+</section>
+<footer class="pied"><p>Abdérémane Attoumani</p><a href="https://abderemaneattoumani.vercel.app/">Mon portfolio</a><a href="https://github.com/abderemaneattoumani/ids-reseau-ia" rel="noopener">Le code</a></footer>
+<div id="depot" hidden><p>Lâchez la capture ici</p></div>
+<noscript><p class="section">Cette page a besoin de JavaScript : c'est lui qui lit la capture sans l'envoyer.</p></noscript>
+</body>
+</html>
